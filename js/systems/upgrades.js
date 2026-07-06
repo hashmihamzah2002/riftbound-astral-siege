@@ -172,7 +172,11 @@ class UpgradeSys {
     const evo = this.game.evolutions.pairingForWeapon(def.id);
     if (!evo || this.game.weapons.has(evo.result)) return null;
     const st = this.game.evolutions.statusOf(evo);
-    return "✦ Evolves into " + WEAPONS[evo.result].name + " — " + st.label;
+    // on a card OFFERING this weapon, "Missing <this weapon>" reads odd — name the catalyst instead
+    const label = st.code === "missingWeapon"
+      ? "pairs with " + PASSIVES[evo.passive].name
+      : st.label;
+    return "✦ Evolves into " + WEAPONS[evo.result].name + " — " + label;
   }
 
   _passiveEvoHint(def) {

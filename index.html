@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riftbound: Astral Siege</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23120a24'/%3E%3Cpath d='M16 4 L19 13 L28 16 L19 19 L16 28 L13 19 L4 16 L13 13 Z' fill='%237f5cff'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2339d5ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<div id="ui-root">
+
+  <!-- ============================== MAIN MENU ============================== -->
+  <div class="screen" id="screen-menu">
+    <div class="panel menu-panel">
+      <h1 class="game-title">RIFTBOUND</h1>
+      <div class="game-subtitle">ASTRAL SIEGE</div>
+      <p class="menu-tag">The rifts are open. Hold the arena. Survive 20 minutes.</p>
+      <div class="menu-records" id="menu-records"></div>
+      <div class="btn-col">
+        <button class="btn btn-primary" data-action="start">Start Run</button>
+        <button class="btn" data-action="howto">How to Play</button>
+        <button class="btn" data-action="settings">Settings</button>
+        <button class="btn" data-action="quit">Quit</button>
+      </div>
+      <div class="menu-footer">v1.0 &mdash; WASD / Arrows to move &middot; weapons fire automatically</div>
+    </div>
+  </div>
+
+  <!-- ============================== HOW TO PLAY ============================== -->
+  <div class="screen" id="screen-howto">
+    <div class="panel wide-panel">
+      <h2 class="panel-title">How to Play</h2>
+      <div class="howto-body scroll-box">
+        <div class="howto-section">
+          <h3>Movement</h3>
+          <p>Move with <b>WASD</b> or the <b>Arrow Keys</b>. That is all you steer &mdash; your relics attack on
+          their own. Dodging is your job; killing is theirs.</p>
+        </div>
+        <div class="howto-section">
+          <h3>Astral Shards &amp; Leveling</h3>
+          <p>Fallen creatures drop glowing <b>Astral Shards</b>. Walk near them to vacuum them up. Filling the
+          shard bar levels you up and pauses the fight: pick <b>1 of 3 upgrade cards</b> &mdash; new weapons,
+          new passives, or improvements to what you already carry. Card colors show rarity
+          (gray &rarr; green &rarr; blue &rarr; purple &rarr; gold).</p>
+        </div>
+        <div class="howto-section">
+          <h3>Builds &amp; Slots</h3>
+          <p>You can carry at most <b>6 weapons</b> and <b>6 passives</b>. You cannot collect everything in one
+          run &mdash; commit to a build. Passives boost all weapons: damage, cooldown, area, projectiles, speed,
+          armor, luck, pickup range, and more.</p>
+        </div>
+        <div class="howto-section">
+          <h3>Evolutions</h3>
+          <p>Every base weapon has a hidden final form. Raise a weapon to <b>Lv 8</b> while carrying its paired
+          passive at <b>Lv 2+</b>, and the evolution becomes <b>READY</b>. Open a chest (or watch your level-up
+          cards) to transform it into something far stronger with brand-new behavior.</p>
+          <p>Press <b>Esc</b> or <b>P</b> anytime to open the pause screen &mdash; its <b>Evolution Codex</b>
+          lists every pairing and exactly what you are missing.</p>
+        </div>
+        <div class="howto-section">
+          <h3>Pickups</h3>
+          <p><span class="pickup-dot" style="background:#39d5ff"></span> Shards = experience &middot;
+             <span class="pickup-dot" style="background:#5af07a"></span> Orb = heal &middot;
+             <span class="pickup-dot" style="background:#ffd75a"></span> Star Magnet = pulls every shard to you &middot;
+             <span class="pickup-dot" style="background:#ffb347"></span> Relic Cache = dropped by elites &amp; bosses;
+             upgrades your gear and triggers ready evolutions.</p>
+        </div>
+        <div class="howto-section">
+          <h3>Events &amp; Bosses</h3>
+          <p>Watch for warnings: <b>Rift Surge</b> floods the arena, <b>Elite Breach</b> sends empowered hunters,
+          and at <b>10:00</b> the <b>Rift Maw</b> itself crawls through. Survive the <b>Astral Collapse</b> and the
+          final breach at 18:00 to win at <b>20:00</b>.</p>
+        </div>
+        <div class="howto-section">
+          <h3>Controls</h3>
+          <table class="controls-table">
+            <tr><td>Move</td><td>WASD / Arrow Keys</td></tr>
+            <tr><td>Pause / Codex</td><td>Esc or P</td></tr>
+            <tr><td>Choose upgrade</td><td>Mouse, or &larr; &rarr; / 1 2 3 + Enter</td></tr>
+            <tr><td>Menus</td><td>Mouse or Arrows + Enter, Esc = back</td></tr>
+            <tr><td>Debug overlay</td><td>F3</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" data-action="back">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== SETTINGS ============================== -->
+  <div class="screen" id="screen-settings">
+    <div class="panel">
+      <h2 class="panel-title">Settings</h2>
+      <div class="settings-body">
+        <label class="setting-row">
+          <span>Master Volume</span>
+          <input type="range" min="0" max="100" data-setting="master">
+          <span class="setting-val" data-setting-val="master"></span>
+        </label>
+        <label class="setting-row">
+          <span>Music Volume</span>
+          <input type="range" min="0" max="100" data-setting="music">
+          <span class="setting-val" data-setting-val="music"></span>
+        </label>
+        <label class="setting-row">
+          <span>SFX Volume</span>
+          <input type="range" min="0" max="100" data-setting="sfx">
+          <span class="setting-val" data-setting-val="sfx"></span>
+        </label>
+        <label class="setting-row toggle-row">
+          <span>Screen Shake</span>
+          <input type="checkbox" data-setting="shake">
+        </label>
+        <label class="setting-row toggle-row">
+          <span>Damage Numbers</span>
+          <input type="checkbox" data-setting="damageNumbers">
+        </label>
+        <label class="setting-row toggle-row">
+          <span>Auto-Pause When Window Loses Focus</span>
+          <input type="checkbox" data-setting="autoPause">
+        </label>
+        <label class="setting-row toggle-row">
+          <span>High-Contrast Enemies (visual clarity)</span>
+          <input type="checkbox" data-setting="highContrast">
+        </label>
+        <p class="settings-note">Settings save automatically.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" data-action="back">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== LEVEL UP ============================== -->
+  <div class="screen dim-screen" id="screen-levelup">
+    <div class="levelup-wrap">
+      <h2 class="levelup-title" id="levelup-title">RIFT ATTUNEMENT</h2>
+      <div class="levelup-sub">Choose one</div>
+      <div id="levelup-cards"></div>
+      <div class="levelup-hint">&larr; &rarr; or 1 2 3 to select &middot; Enter to confirm &middot; or click a card</div>
+    </div>
+  </div>
+
+  <!-- ============================== CHEST REWARD ============================== -->
+  <div class="screen dim-screen" id="screen-chest">
+    <div class="panel chest-panel">
+      <h2 class="panel-title chest-title" id="chest-title">RELIC CACHE</h2>
+      <div id="chest-rewards"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-action="chest-continue">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== PAUSE ============================== -->
+  <div class="screen dim-screen" id="screen-pause">
+    <div class="panel pause-panel">
+      <div class="pause-header">
+        <h2 class="panel-title">PAUSED</h2>
+        <div class="pause-run-info" id="pause-run-info"></div>
+      </div>
+      <div class="pause-cols">
+        <div class="pause-left scroll-box">
+          <h3 class="pause-h3">Survivor</h3>
+          <div id="pause-stats" class="stat-grid"></div>
+          <h3 class="pause-h3">Weapons <span class="slot-count" id="pause-weapon-count"></span></h3>
+          <div id="pause-weapons" class="build-list"></div>
+          <h3 class="pause-h3">Passives <span class="slot-count" id="pause-passive-count"></span></h3>
+          <div id="pause-passives" class="build-list"></div>
+        </div>
+        <div class="pause-right">
+          <h3 class="pause-h3">Evolution Codex</h3>
+          <div class="codex-tip">Max a weapon (Lv 8) + carry its passive (Lv 2+) &rarr; open a chest or pick the evolution card.</div>
+          <div id="pause-codex" class="scroll-box codex-box"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-action="resume">Resume</button>
+        <button class="btn" data-action="restart">Restart Run</button>
+        <button class="btn" data-action="menu">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== GAME OVER / VICTORY ============================== -->
+  <div class="screen dim-screen" id="screen-end">
+    <div class="panel end-panel">
+      <h2 class="end-title" id="end-title">RIFT COLLAPSED</h2>
+      <div class="end-sub" id="end-sub"></div>
+      <div class="end-cols">
+        <div id="end-stats" class="stat-grid"></div>
+        <div class="end-build">
+          <h3 class="pause-h3">Final Build</h3>
+          <div id="end-weapons" class="build-list"></div>
+          <div id="end-passives" class="build-list"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-action="restart">Enter the Rift Again</button>
+        <button class="btn" data-action="menu">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<noscript><div style="color:#fff;padding:40px;font-family:sans-serif">Riftbound: Astral Siege needs JavaScript enabled to run.</div></noscript>
+
+<!-- Load order matters: utils -> data -> core -> systems -> ui -> game -> boot -->
+<script src="js/core/utils.js"></script>
+<script src="js/data/balance.js"></script>
+<script src="js/data/rarity.js"></script>
+<script src="js/data/weapons.js"></script>
+<script src="js/data/passives.js"></script>
+<script src="js/data/evolutions.js"></script>
+<script src="js/data/enemies.js"></script>
+<script src="js/data/waves.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/core/save.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/camera.js"></script>
+<script src="js/core/particles.js"></script>
+<script src="js/core/damageNumbers.js"></script>
+<script src="js/systems/player.js"></script>
+<script src="js/systems/projectiles.js"></script>
+<script src="js/systems/pickups.js"></script>
+<script src="js/systems/hazards.js"></script>
+<script src="js/systems/enemies.js"></script>
+<script src="js/systems/spawner.js"></script>
+<script src="js/systems/weapons.js"></script>
+<script src="js/systems/passives.js"></script>
+<script src="js/systems/upgrades.js"></script>
+<script src="js/systems/evolutions.js"></script>
+<script src="js/systems/chests.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/ui/levelup.js"></script>
+<script src="js/ui/pause.js"></script>
+<script src="js/ui/chest.js"></script>
+<script src="js/ui/gameover.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

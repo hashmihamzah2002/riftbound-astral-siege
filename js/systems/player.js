@@ -79,7 +79,7 @@ class Player {
 
   /** Take a hit. Returns true if damage actually landed (i-frames may block it). */
   hurt(amount) {
-    if (!this.alive || this.iframes > 0) return false;
+    if (!this.alive || this.iframes > 0 || this.game.debugGod) return false;
     const dmg = Math.max(1, Math.round(amount - this.mods.armor));
     this.hp -= dmg;
     this.iframes = BALANCE.player.iframes;

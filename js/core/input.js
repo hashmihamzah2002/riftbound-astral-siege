@@ -17,7 +17,7 @@ class InputSys {
 
     window.addEventListener("keydown", (e) => {
       // keep browser shortcuts working, but stop arrows/space from scrolling the page
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "F3"].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.pressed.add(e.code);
       this.down.add(e.code);
       this._gesture();
